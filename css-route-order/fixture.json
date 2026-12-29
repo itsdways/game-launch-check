@@ -1,0 +1,12 @@
+{
+  "destination": "#home",
+  "ready": "#home-ready",
+  "steps": [
+    {"action":"click","selector":"#settings"},
+    {"action":"visible","selector":"#settings-ready"},
+    {"action":"click","selector":"#home"}
+  ],
+  "probes": [
+    {"selector":"#home-ready","properties":["color","padding-top"]}
+  ]
+}

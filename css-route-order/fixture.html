@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>CSS route order fixture</title>
+<style>.label {color:rgb(170,20,40); padding:4px} .home {color:rgb(20,130,40)}</style>
+<button id="settings">Settings</button><button id="home">Home</button>
+<main id="root"></main>
+<script>
+const root=document.querySelector('#root');
+const seed=new URL(location.href).searchParams.has('inject');
+function show(){
+  const settings=location.hash==='#settings';
+  root.innerHTML=settings?'<p id="settings-ready" class="label">Settings</p>':'<p id="home-ready" class="label home">Home</p>';
+  if(seed&&settings&&!document.querySelector('#late')) {
+    const late=document.createElement('style');
+    late.id='late';late.textContent='.label { color:rgb(170,20,40) }';document.head.append(late);
+  }
+}
+addEventListener('hashchange',show);
+document.querySelector('#settings').onclick=()=>location.hash='settings';
+document.querySelector('#home').onclick=()=>location.hash='home';
+show();
+</script></html>

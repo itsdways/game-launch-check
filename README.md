@@ -43,3 +43,7 @@ See [the browser animation contract](animation/README.md) to check that a glTF c
 - [Issue evidence and related tools](WHY-THESE-CHECKS.md): what motivated the checks, what alternatives already cover, and exactly what these tests do not prove.
 
 The included test suite uses synthetic content and the Playwright Chromium build by default. For a slower machine, run `node --test --test-concurrency=1`.
+
+## CSS route-order check
+
+See [the navigation style fixture](css-route-order/README.md) for direct-vs-navigated computed CSS checks.
