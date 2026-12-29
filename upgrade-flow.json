@@ -1,0 +1,13 @@
+{
+  "initial": [
+    {"action":"click","selector":"#start"},
+    {"action":"click","selector":"#save"}
+  ],
+  "upgrade": {
+    "url":"/upgrade-v2.html",
+    "fromVisible":"#version-v1",
+    "toVisible":"#version-v2",
+    "steps":[{"action":"click","selector":"#resume"}],
+    "checkpointVisible":"#restored-checkpoint"
+  }
+}
