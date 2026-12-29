@@ -1,0 +1,9 @@
+{
+  "browsers": ["chromium", "webkit"],
+  "assets": [
+    {"file":"clean.wav","duration":0.1},
+    {"file":"jump.wav","duration":0.1},
+    {"file":"quiet.wav","duration":0.1},
+    {"file":"clean.wav","start":0.02,"end":0.07,"duration":0.1}
+  ]
+}

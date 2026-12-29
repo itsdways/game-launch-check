@@ -30,3 +30,15 @@ Use an owned staging site. Replace the selectors with the two build-specific mar
 This is a **two-URL, same-origin simulation**. It verifies compatibility for origin-scoped storage in the same browser context, not post-deploy cache invalidation at the same path or storage behavior in cross-origin frames. It does not clear caches, force service-worker activation, or migrate progress across hosts. Test those environments separately if they matter for release.
 
 The workflow was motivated by [real save reports on itch.io](https://itch.io/t/2346400/html5-local-storage-is-lost-at-every-update) and the [Godot forum](https://forum.godotengine.org/t/problem-with-saving-game-progress-in-a-web-game-on-itch-io/10228); those reports include differing configurations and do not establish a single platform-wide defect.
+
+## Animation playback fixture
+
+See [the browser animation contract](animation/README.md) to check that a glTF clip moves the intended node at known times.
+
+## Audio loop and graphics checks
+
+- [Audio loop QA](AUDIO.md): compare a declared loop across requested Playwright browser engines using decoded and offline-rendered samples.
+- [Graphics smoke check](GRAPHICS.md): verify a controlled WebGL first draw and a fresh draw after a viewport resize.
+- [Issue evidence and related tools](WHY-THESE-CHECKS.md): what motivated the checks, what alternatives already cover, and exactly what these tests do not prove.
+
+The included test suite uses synthetic content and the Playwright Chromium build by default. For a slower machine, run `node --test --test-concurrency=1`.
