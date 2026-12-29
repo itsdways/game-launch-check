@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Checkpoint test game v2</title>
+<h1 id="version-v2">Checkpoint test game v2</h1>
+<button id="resume" hidden>Resume</button>
+<p id="restored-checkpoint" hidden>Checkpoint 1</p>
+<script>
+const get = id => document.getElementById(id);
+get('resume').hidden = localStorage.getItem('checkpoint') !== '1';
+get('resume').onclick = () => { get('restored-checkpoint').hidden = false; };
+</script></html>
