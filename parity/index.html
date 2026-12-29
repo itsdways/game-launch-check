@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Renderer Parity | Game Launch Check</title>
+<style>
+:root {color-scheme:dark; font:16px/1.55 system-ui,sans-serif; background:#0a101c; color:#e6edf6}
+body{max-width:1250px;margin:auto;padding:clamp(20px,5vw,66px) clamp(16px,4vw,48px)}
+small{color:#8ee8d0;letter-spacing:.16em;text-transform:uppercase}
+h1{font-size:clamp(2.2rem,6vw,4.6rem);line-height:1.04;margin:.18em 0 .22em;letter-spacing:-.045em}
+p{color:#bac8dc;max-width:70ch}
+.controls {display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:24px}
+button {font:inherit;font-weight:720;background:#8ee8d0;color:#061a17;border:0;padding:9px 16px;border-radius:7px}
+button:disabled{opacity:.55}
+#status{font-variant-numeric:tabular-nums;min-height:1.55em}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+figure{margin:0;overflow:hidden;background:#131e31;border:1px solid #2a3d56;border-radius:12px}
+canvas{display:block;width:100%;height:auto;background:#0d1523}
+figcaption{padding:12px 14px}
+figcaption span{color:#bac8dc;display:block;font-size:.82rem;overflow-wrap:anywhere}
+@media(max-width:750px){.grid{grid-template-columns:1fr}}
+</style>
+<script type="importmap">{"imports":{"three/webgpu":"../node_modules/three/build/three.webgpu.js"}}</script>
+<main>
+<small>Game Launch Check / Graphics</small>
+<h1>Same scene. Two renderers.</h1>
+<p>Compare the same camera and scene on Three.js WebGPU and its WebGL 2 fallback. A fallback never counts as a successful WebGPU capture.</p>
+<div class="controls"><button id="run" type="button">Run comparison</button><label><input id="seed" type="checkbox"> Simulate a cloud-color mismatch</label></div>
+<p id="status" role="status">Loading Three.js… If this persists, install dependencies and serve the repository root as described in the README.</p>
+<div class="grid">
+<figure><canvas id="webgpu" width="640" height="360" aria-label="WebGPU scene capture"></canvas><figcaption><b>WebGPU</b><span id="webgpu-label">Pending</span></figcaption></figure>
+<figure><canvas id="webgl2" width="640" height="360" aria-label="WebGL 2 scene capture"></canvas><figcaption><b>WebGL 2 fallback</b><span id="webgl2-label">Pending</span></figcaption></figure>
+<figure><canvas id="diff" width="640" height="360" aria-label="Pixel difference heatmap"></canvas><figcaption><b>Difference heatmap</b><span>Coral = pixel differs above threshold.</span></figcaption></figure>
+</div>
+<p>This is a synthetic fixture, not a claim of a current Three.js bug. Small rasterization differences can be normal.</p>
+</main>
+<script type="module" src="demo.mjs"></script>
+</html>

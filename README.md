@@ -38,6 +38,7 @@ See [the browser animation contract](animation/README.md) to check that a glTF c
 ## Audio loop and graphics checks
 
 - [Audio loop QA](AUDIO.md): compare a declared loop across requested Playwright browser engines using decoded and offline-rendered samples.
+- [Renderer Parity demo](parity/README.md): compare verified WebGPU and WebGL 2 fallback frames from the same Three.js scene with a visual diff.
 - [Graphics smoke check](GRAPHICS.md): verify a controlled WebGL first draw and a fresh draw after a viewport resize.
 - [Issue evidence and related tools](WHY-THESE-CHECKS.md): what motivated the checks, what alternatives already cover, and exactly what these tests do not prove.
 
