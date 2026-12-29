@@ -14,6 +14,21 @@ try {
   const { chromium, webkit, firefox } = await import('playwright');
   const { readFile } = await import('node:fs/promises');
   const cfg = file ? JSON.parse(await readFile(file, 'utf8')) : {};
+  const upgrade = cfg.upgrade;
+  let nextUrl;
+  if (upgrade !== undefined) {
+    if (!upgrade || !['url','fromVisible','toVisible','checkpointVisible'].every(k =>
+      typeof upgrade[k] === 'string' && upgrade[k].trim()) ||
+      upgrade.fromVisible === upgrade.toVisible ||
+      !cfg.initial?.some?.(step => step.action === 'click'))
+      throw new Error('Upgrade requires different version selectors, a checkpoint selector, and an initial interaction');
+    nextUrl = new URL(upgrade.url, url);
+    if (nextUrl.origin !== url.origin || nextUrl.username || nextUrl.password ||
+        (nextUrl.pathname === url.pathname && nextUrl.search === url.search))
+      throw new Error('Upgrade target must be a different HTTP(S) URL on the same origin');
+    if (upgrade.steps !== undefined && !Array.isArray(upgrade.steps))
+      throw new Error('Upgrade steps must be an array');
+  }
   const engine = cfg.browser ?? 'chromium';
   if (!['chromium','webkit','firefox'].includes(engine)) throw new Error('Invalid browser');
   browser = await {chromium,webkit,firefox}[engine].launch();
@@ -34,21 +49,49 @@ try {
     const nav = await page.goto(url.href, {waitUntil:'load', timeout:15000});
     record('Entry page', Boolean(nav?.ok()), nav?.status() ?? null);
   } catch (e) { record('Entry page', false, e.name); }
+  async function runSteps(steps) {
+    for (const step of steps) {
+      if (!['click','visible'].includes(step.action) || typeof step.selector !== 'string')
+        throw new Error('Invalid flow step');
+      const el = page.locator(step.selector);
+      if (step.action === 'click') await el.click({timeout:5000});
+      else await el.waitFor({state:'visible',timeout:5000});
+    }
+  }
+  const visible = selector => page.locator(selector).waitFor({state:'visible',timeout:5000});
   const flow = [{phase:'initial', steps:cfg.initial ?? []}, {phase:'reload', steps:cfg.afterReload ?? []}];
   if (report[0].pass) {
+    if (upgrade) {
+      try {
+        if (new URL(page.url()).origin !== url.origin) throw new Error('Entry redirected away from configured origin');
+        await visible(upgrade.fromVisible);
+        record('Upgrade source version',true,'Expected version is visible');
+      } catch (e) { record('Upgrade source version',false,e.name); }
+    }
     for (const {phase, steps} of flow) {
+      if (upgrade && report.some(row=>!row.pass)) break;
       if (!steps.length) continue;
       try {
         if (phase === 'reload') await page.reload({waitUntil:'load', timeout:15000});
-        for (const step of steps) {
-          if (!['click','visible'].includes(step.action) || typeof step.selector !== 'string')
-            throw new Error('Invalid flow step');
-          const el = page.locator(step.selector);
-          if (step.action === 'click') await el.click({timeout:5000});
-          else await el.waitFor({state:'visible',timeout:5000});
-        }
+        await runSteps(steps);
         record(phase + ' flow', true, steps.length + ' steps');
       } catch (e) { record(phase + ' flow', false, e.name); }
+    }
+    if (upgrade && report.every(row=>row.pass)) {
+      try {
+        const response=await page.goto(nextUrl.href,{waitUntil:'load',timeout:15000});
+        if (!response?.ok() || new URL(page.url()).origin !== url.origin)
+          throw new Error('Upgrade navigation failed or redirected to another origin');
+        await visible(upgrade.toVisible);
+        record('Upgrade destination version',true,'Expected version is visible in the same browser context');
+      } catch (e) { record('Upgrade destination version',false,e.name); }
+      if (report.at(-1).pass) {
+        try {
+          await runSteps(upgrade.steps ?? []);
+          await visible(upgrade.checkpointVisible);
+          record('Upgrade checkpoint survived',true,'Expected checkpoint is visible');
+        } catch(e) {record('Upgrade checkpoint survived',false,e.name);}
+      }
     }
     record('Same-origin resource errors', !bad.length, bad);
     record('Uncaught JavaScript errors', !errors.length, errors);
