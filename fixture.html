@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Checkpoint test game</title>
+<h1>Checkpoint test game</h1>
+<button id="start">Start</button>
+<button id="save" hidden>Save</button>
+<button id="resume" hidden>Resume</button>
+<p id="checkpoint" hidden>Checkpoint 1</p>
+<script>
+const get = id => document.getElementById(id);
+get('resume').hidden = localStorage.getItem('checkpoint') !== '1';
+get('start').onclick = () => { get('checkpoint').hidden = false; get('save').hidden = false; };
+get('save').onclick = () => localStorage.setItem('checkpoint','1');
+get('resume').onclick = () => { get('checkpoint').hidden = false; };
+</script></html>
