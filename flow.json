@@ -1,0 +1,11 @@
+{
+  "initial": [
+    {"action":"click","selector":"#start"},
+    {"action":"visible","selector":"#checkpoint"},
+    {"action":"click","selector":"#save"}
+  ],
+  "afterReload": [
+    {"action":"click","selector":"#resume"},
+    {"action":"visible","selector":"#checkpoint"}
+  ]
+}
