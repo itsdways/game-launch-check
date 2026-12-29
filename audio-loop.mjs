@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium, firefox, webkit } from 'playwright';
@@ -69,7 +69,11 @@ export async function checkAudio(manifestFile) {
     throw new Error('Manifest needs nonempty assets and optional distinct browser names chromium, firefox, webkit');
   const specs = await Promise.all(assets.map(async input => {
     const spec = validate(input);
-    const data = await readFile(resolve(dirname(manifestFile),spec.file));
+    const inputPath = resolve(dirname(manifestFile),spec.file);
+    const info = await stat(inputPath);
+    if (!info.isFile()) throw new Error('Not a regular audio file: '+spec.file);
+    if (info.size>16*1024*1024) throw new Error('Asset exceeds 16 MiB: '+spec.file);
+    const data = await readFile(inputPath);
     if (data.length>16*1024*1024) throw new Error('Asset exceeds 16 MiB: '+spec.file);
     return { ...spec, bytes64:data.toString('base64') };
   }));
