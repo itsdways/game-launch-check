@@ -47,3 +47,7 @@ The included test suite uses synthetic content and the Playwright Chromium build
 ## CSS route-order check
 
 See [the navigation style fixture](css-route-order/README.md) for direct-vs-navigated computed CSS checks.
+
+## Tube geometry persistence
+
+See [the TubeGeometry roundtrip contract](GEOMETRY.md) to check whether procedural cables and rails survive standard Three.js JSON save/reload, including the currently affected composite-path fixture.
